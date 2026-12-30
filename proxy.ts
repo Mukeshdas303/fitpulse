@@ -28,4 +28,4 @@ export async function proxy(request: NextRequest) {
   return redirect;
 }
 
-export const config = { matcher: ["/", "/dashboard/:path*", "/login", "/register"] };
+export const config = { matcher: ["/", "/dashboard/:path*", "/profile", "/login", "/register"] };

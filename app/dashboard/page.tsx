@@ -13,9 +13,10 @@ import { TopActions } from "@/components/TopActions";
 import { WeeklySummary } from "@/components/WeeklySummary";
 import { analyse } from "@/lib/analyse";
 import { buildSampleData, buildSampleScreenTime, sampleProfile } from "@/lib/providers/sample";
+import { getUserData, type UserData } from "@/app/profile/actions";
 import type { DailyMetrics } from "@/lib/types";
 
-interface View { connected: boolean; days: DailyMetrics[]; notes: string[]; synced: string }
+interface View { connected: boolean; days: DailyMetrics[]; notes: string[]; synced: string; saved?: UserData }
 
 async function fetchView(): Promise<View> {
   const synced = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
@@ -37,14 +38,16 @@ async function fetchView(): Promise<View> {
 
 export default function Dashboard() {
   const [view, setView] = useState<View | null>(null);
-  const refresh = useCallback(() => { fetchView().then(setView); }, []);
+  const refresh = useCallback(() => {
+    Promise.all([fetchView(), getUserData().catch(() => undefined)]).then(([v, saved]) => setView({ ...v, saved }));
+  }, []);
   useEffect(refresh, [refresh]);
   if (!view) return <DashboardSkeleton />;
 
   const { days, connected } = view;
   // Screen time and profile have no input forms yet: real accounts see "no data"
-  const screen = connected ? [] : buildSampleScreenTime();
-  const { results, score, actions } = analyse(days, screen, connected ? null : sampleProfile);
+  const screen = view.saved?.screen.length ? view.saved.screen : connected ? [] : buildSampleScreenTime();
+  const { results, score, actions } = analyse(days, screen, view.saved?.profile ?? (connected ? null : sampleProfile));
   const today = days[days.length - 1];
   const button = "rounded-full border border-white/20 px-3 py-1 text-sm";
 
@@ -60,6 +63,7 @@ export default function Dashboard() {
             {connected
               ? <button className={button} onClick={refresh}>Refresh</button>
               : <a className="rounded-full bg-emerald-500 px-4 py-1 text-sm font-bold text-black" href="/api/google/connect">Connect Google Health</a>}
+            <a className="text-sm underline" href="/profile">My details</a>
             <form action={signOut}><button className="text-sm underline">Sign out</button></form>
           </div>
         </motion.header>

@@ -32,7 +32,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           transition={{ type: "spring", stiffness: 260, damping: 24 }}>
           {otp ? (
             <>
-              <p>Enter the code sent to {state.email}</p>
+              <p>Enter the code sent to {state.email}. Check your Spam folder too.</p>
               <Field name="code" label="Verification code" auto="one-time-code" />
             </>
           ) : (

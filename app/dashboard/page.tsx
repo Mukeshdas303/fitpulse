@@ -1,7 +1,7 @@
 "use client";
 import { MotionConfig, motion } from "framer-motion";
 import { Activity, Flame, Footprints, Moon, Route } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { AgentCard } from "@/components/AgentCard";
 import { DashboardSkeleton } from "@/components/DashboardSkeleton";
@@ -13,33 +13,59 @@ import { TopActions } from "@/components/TopActions";
 import { WeeklySummary } from "@/components/WeeklySummary";
 import { analyse } from "@/lib/analyse";
 import { buildSampleData, buildSampleScreenTime, sampleProfile } from "@/lib/providers/sample";
+import type { DailyMetrics } from "@/lib/types";
 
-const noSubscribe = () => () => {};
+interface View { connected: boolean; days: DailyMetrics[]; notes: string[]; synced: string }
+
+async function fetchView(): Promise<View> {
+  const synced = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  const sample = (notes: string[]): View => ({ connected: false, days: buildSampleData().days, notes, synced });
+  const problem = new URLSearchParams(window.location.search).get("google");
+  const notes = problem === "setup" ? ["Google sign-in isn't set up on this server."]
+    : problem ? ["Google connection failed or was cancelled."] : [];
+  try {
+    const today = new Date().toLocaleDateString("en-CA"); // the viewer's local YYYY-MM-DD
+    const res = await fetch(`/api/google/data?today=${today}`, { cache: "no-store" });
+    const data = (await res.json()) as { connected: boolean; days?: DailyMetrics[]; errors?: string[] };
+    if (!data.connected || !data.days) return sample(notes);
+    const empty = data.days.every((d) => d.steps === null && d.sleepHours === null);
+    return { connected: true, days: data.days, synced, notes: [...(data.errors ?? []), ...(empty ? ["Connected, but Google Health returned no steps or sleep yet."] : [])] };
+  } catch {
+    return sample(["Couldn't reach Google Health. Showing sample data."]);
+  }
+}
 
 export default function Dashboard() {
-  // Build dates in the browser, so "today" is the viewer's today
-  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
-  if (!inBrowser) return <DashboardSkeleton />;
+  const [view, setView] = useState<View | null>(null);
+  const refresh = useCallback(() => { fetchView().then(setView); }, []);
+  useEffect(refresh, [refresh]);
+  if (!view) return <DashboardSkeleton />;
 
-  const { days } = buildSampleData();
-  const screen = buildSampleScreenTime();
-  const { results, score, actions } = analyse(days, screen, sampleProfile);
+  const { days, connected } = view;
+  // Screen time and profile have no input forms yet: real accounts see "no data"
+  const screen = connected ? [] : buildSampleScreenTime();
+  const { results, score, actions } = analyse(days, screen, connected ? null : sampleProfile);
   const today = days[days.length - 1];
+  const button = "rounded-full border border-white/20 px-3 py-1 text-sm";
 
   return (
     <MotionConfig reducedMotion="user">
       <main className="mx-auto max-w-6xl space-y-4 p-4 pb-12">
-        <motion.header initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between py-2">
+        <motion.header initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center justify-between gap-3 py-2">
           <Logo />
-          <div className="flex items-center gap-3">
-            <span className="rounded-full border border-amber-400/40 px-3 py-1 text-xs text-amber-400">Sample data</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className={`rounded-full border px-3 py-1 text-xs ${connected ? "border-emerald-400/50 text-emerald-400" : "border-amber-400/40 text-amber-400"}`}>
+              {connected ? `Google Health · ${view.synced}` : "Sample data"}
+            </span>
+            {connected
+              ? <button className={button} onClick={refresh}>Refresh</button>
+              : <a className="rounded-full bg-emerald-500 px-4 py-1 text-sm font-bold text-black" href="/api/google/connect">Connect Google Health</a>}
             <form action={signOut}><button className="text-sm underline">Sign out</button></form>
           </div>
         </motion.header>
-        <section className="space-y-4">
-          <HeroSection score={score} recovery={results.find((r) => r.agent === "recovery")?.score ?? null} steps={today.steps} />
-          <TopActions actions={actions} />
-        </section>
+        {view.notes.map((n) => <p key={n} role="status" className="rounded-xl border border-amber-400/30 p-3 text-sm text-amber-300">{n}</p>)}
+        <HeroSection score={score} recovery={results.find((r) => r.agent === "recovery")?.score ?? null} steps={today.steps} />
+        <TopActions actions={actions} />
         <section className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           <StatCard icon={Footprints} label="Steps" value={today.steps} unit="today" accent="#10F5A0" delay={0.32} />
           <StatCard icon={Moon} label="Sleep" value={today.sleepHours} unit="hours" decimals={1} accent="#8B5CF6" delay={0.36} />

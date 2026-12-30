@@ -10,7 +10,7 @@ import { sleepAgent } from "./agents/sleep";
 import type { DailyMetrics, Profile, ScreenTimeEntry } from "./types";
 
 /** Runs every agent separately, then asks the Coordinator to combine them. */
-export function analyse(days: DailyMetrics[], screen: ScreenTimeEntry[], profile: Profile) {
+export function analyse(days: DailyMetrics[], screen: ScreenTimeEntry[], profile: Profile | null) {
   const today = days.at(-1);
   const yesterday = days.at(-2);
   const results = [
@@ -24,7 +24,7 @@ export function analyse(days: DailyMetrics[], screen: ScreenTimeEntry[], profile
       yesterdayActiveMinutes: yesterday?.activeMinutes ?? null,
     })),
     runSafely("calorie", () => calorieAgent(profile)),
-    runSafely("hydration", () => hydrationAgent({ weightKg: profile.weightKg, steps: today?.steps ?? null })),
+    runSafely("hydration", () => hydrationAgent({ weightKg: profile?.weightKg ?? null, steps: today?.steps ?? null })),
   ];
   return { results, ...coordinator(results) };
 }

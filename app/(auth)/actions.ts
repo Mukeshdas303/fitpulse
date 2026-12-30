@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminClient, userClient } from "@/lib/supabase/server";
 
@@ -50,5 +51,6 @@ export async function login(_prev: AuthState, f: FormData): Promise<AuthState> {
 export async function signOut() {
   const supabase = await userClient();
   await supabase.auth.signOut();
+  (await cookies()).delete("g_token");
   redirect("/login");
 }

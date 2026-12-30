@@ -2,6 +2,7 @@
 import { MotionConfig, motion } from "framer-motion";
 import { Activity, Flame, Footprints, Moon, Route } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { signOut } from "@/app/(auth)/actions";
 import { AgentCard } from "@/components/AgentCard";
 import { DashboardSkeleton } from "@/components/DashboardSkeleton";
 import { HeroSection } from "@/components/HeroSection";
@@ -30,7 +31,10 @@ export default function Dashboard() {
       <main className="mx-auto max-w-6xl space-y-4 p-4 pb-12">
         <motion.header initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between py-2">
           <Logo />
-          <span className="rounded-full border border-amber-400/40 px-3 py-1 text-xs text-amber-400">Sample data</span>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full border border-amber-400/40 px-3 py-1 text-xs text-amber-400">Sample data</span>
+            <form action={signOut}><button className="text-sm underline">Sign out</button></form>
+          </div>
         </motion.header>
         <section className="space-y-4">
           <HeroSection score={score} recovery={results.find((r) => r.agent === "recovery")?.score ?? null} steps={today.steps} />

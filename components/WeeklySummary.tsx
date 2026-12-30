@@ -9,7 +9,7 @@ export function WeeklySummary({ days, screen }: { days: DailyMetrics[]; screen: 
     { name: "Screen time", change: weekChange(screen.map((e) => e.totalHours)), upIsGood: false },
   ];
   return (
-    <Card delay={0.64} accent="#818CF8">
+    <Card delay={0.64} accent="#8B5CF6">
       <Label>This week vs last week</Label>
       {rows.map(({ name, change, upIsGood }) => (
         <p key={name} className="mt-4 flex justify-between text-lg">

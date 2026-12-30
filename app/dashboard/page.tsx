@@ -1,8 +1,9 @@
 "use client";
 import { MotionConfig, motion } from "framer-motion";
+import { Activity, Flame, Footprints, Moon, Route } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { AgentCard } from "@/components/AgentCard";
-import { Card } from "@/components/Card";
+import { DashboardSkeleton } from "@/components/DashboardSkeleton";
 import { ScoreRing } from "@/components/ScoreRing";
 import { StatCard } from "@/components/StatCard";
 import { StreakCalendar } from "@/components/StreakCalendar";
@@ -16,12 +17,7 @@ const noSubscribe = () => () => {};
 export default function Dashboard() {
   // Build dates in the browser, so "today" is the viewer's today
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
-  if (!inBrowser)
-    return (
-      <main className="mx-auto grid max-w-6xl gap-4 p-4 sm:grid-cols-3">
-        {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-40 animate-pulse rounded-2xl bg-card" />)}
-      </main>
-    );
+  if (!inBrowser) return <DashboardSkeleton />;
 
   const { days } = buildSampleData();
   const screen = buildSampleScreenTime();
@@ -35,19 +31,19 @@ export default function Dashboard() {
           <h1 className="text-2xl font-bold">FitPulse</h1>
           <span className="rounded-full border border-amber-400/40 px-3 py-1 text-xs text-amber-400">Sample data</span>
         </motion.header>
-        <section className="grid gap-4 lg:grid-cols-3">
-          <Card delay={0.08} accent="#34D399" className="backdrop-blur"><ScoreRing score={score} /></Card>
+        <section className="space-y-4">
+          <div className="py-4"><ScoreRing score={score} /></div>
           <TopActions actions={actions} />
         </section>
         <section className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-          <StatCard label="Steps" value={today.steps} unit="today" accent="#34D399" delay={0.32} />
-          <StatCard label="Sleep" value={today.sleepHours} unit="hours" decimals={1} accent="#818CF8" delay={0.36} />
-          <StatCard label="Calories" value={today.calories} unit="kcal" accent="#FB7185" delay={0.4} />
-          <StatCard label="Distance" value={today.distanceKm} unit="km" decimals={1} accent="#22D3EE" delay={0.44} />
-          <StatCard label="Active" value={today.activeMinutes} unit="minutes" accent="#34D399" delay={0.48} />
+          <StatCard icon={Footprints} label="Steps" value={today.steps} unit="today" accent="#10F5A0" delay={0.32} />
+          <StatCard icon={Moon} label="Sleep" value={today.sleepHours} unit="hours" decimals={1} accent="#8B5CF6" delay={0.36} />
+          <StatCard icon={Flame} label="Calories" value={today.calories} unit="kcal" accent="#FF3D71" delay={0.4} />
+          <StatCard icon={Route} label="Distance" value={today.distanceKm} unit="km" decimals={1} accent="#00E5FF" delay={0.44} />
+          <StatCard icon={Activity} label="Active" value={today.activeMinutes} unit="minutes" accent="#10F5A0" delay={0.48} />
         </section>
-        <section className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((r, i) => <AgentCard key={r.agent} result={r} delay={0.48 + i * 0.04} />)}
+        <section className="grid gap-4 md:grid-cols-2">
+          {results.map((r, i) => <AgentCard key={r.agent} result={r} days={days} screen={screen} delay={0.48 + i * 0.04} />)}
         </section>
         <section className="grid gap-4 md:grid-cols-2">
           <WeeklySummary days={days} screen={screen} />

@@ -4,6 +4,7 @@ const API = "https://health.googleapis.com/v4/users/me/dataTypes";
 export const SCOPES = [
   "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly",
   "https://www.googleapis.com/auth/googlehealth.sleep.readonly",
+  "https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly",
 ];
 
 interface CivilDate { year: number; month: number; day: number }
@@ -82,6 +83,13 @@ async function sleep(token: string, start: Date) {
   return sleepByDay(points);
 }
 
+/** Newest recorded weight in kg. The API lists newest first. */
+async function latestWeight(token: string): Promise<number | null> {
+  const data = await call<{ dataPoints?: { weight?: { weightGrams?: number } }[] }>(`${API}/weight/dataPoints?pageSize=1`, token);
+  const grams = Number(data.dataPoints?.[0]?.weight?.weightGrams);
+  return grams > 0 ? Math.round(grams / 100) / 10 : null;
+}
+
 /** 30 days ending today. A failed data type is reported, not invented. */
 export async function loadGoogleHealth(token: string, today: string) {
   const last = new Date(`${today}T00:00:00Z`);
@@ -108,5 +116,9 @@ export async function loadGoogleHealth(token: string, today: string) {
       activeMinutes: active.get(d) ?? null,
     };
   });
-  return { days, errors };
+  const weightKg = await latestWeight(token).catch((e) => {
+    errors.push(`weight: ${String(e).slice(0, 160)}`);
+    return null;
+  });
+  return { days, errors, weightKg };
 }

@@ -90,3 +90,19 @@ html { scrollbar-gutter: stable; overflow-x: hidden; }
 .pulse-glow { opacity: 0.22; animation: pulseGlow 3s ease-in-out 1.2s infinite; }
 @keyframes pulseGlow { 50% { opacity: 0.38; transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .pulse-glow { animation: none; } }
+
+/* hero-upgrade: all three animations share one 3s beat */
+h1.logo { background: none; color: #fff; }
+.beat-line { animation: flow 3s linear infinite; }
+@keyframes flow { to { transform: translateX(600px); } }
+.beat-glow { opacity: 0.2; background: #22c55e; animation: beatColour 3s ease-in-out infinite; }
+@keyframes beatColour { 0%, 100% { background: #16a34a; } 30% { background: #22c55e; } 55% { background: #ef4444; } 80% { background: #16a34a; } }
+.ring-beat { animation: beatScale 3s ease-in-out infinite; }
+@keyframes beatScale { 30% { transform: scale(1.02); } 60% { transform: scale(1); } }
+.shine {
+  background: conic-gradient(transparent 0 75%, rgba(255,255,255,0.35) 90%, transparent 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent 73%, #000 74%, #000 93%, transparent 94%);
+  mask: radial-gradient(closest-side, transparent 73%, #000 74%, #000 93%, transparent 94%);
+  animation: spin 5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .beat-line, .beat-glow, .ring-beat, .shine { animation: none; } .shine { display: none; } }

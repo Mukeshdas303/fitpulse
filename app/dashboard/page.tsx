@@ -4,7 +4,8 @@ import { Activity, Flame, Footprints, Moon, Route } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { AgentCard } from "@/components/AgentCard";
 import { DashboardSkeleton } from "@/components/DashboardSkeleton";
-import { ScoreRing } from "@/components/ScoreRing";
+import { HeroSection } from "@/components/HeroSection";
+import { Logo } from "@/components/Logo";
 import { StatCard } from "@/components/StatCard";
 import { StreakCalendar } from "@/components/StreakCalendar";
 import { TopActions } from "@/components/TopActions";
@@ -28,11 +29,11 @@ export default function Dashboard() {
     <MotionConfig reducedMotion="user">
       <main className="mx-auto max-w-6xl space-y-4 p-4 pb-12">
         <motion.header initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between py-2">
-          <h1 className="text-2xl font-bold">FitPulse</h1>
+          <Logo />
           <span className="rounded-full border border-amber-400/40 px-3 py-1 text-xs text-amber-400">Sample data</span>
         </motion.header>
         <section className="space-y-4">
-          <div className="py-4"><ScoreRing score={score} /></div>
+          <HeroSection score={score} recovery={results.find((r) => r.agent === "recovery")?.score ?? null} steps={today.steps} />
           <TopActions actions={actions} />
         </section>
         <section className="grid grid-cols-2 gap-4 lg:grid-cols-5">

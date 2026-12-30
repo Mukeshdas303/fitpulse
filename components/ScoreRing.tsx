@@ -15,7 +15,7 @@ function colourAt(t: number): string {
 /** Point on the ring; 0 is at the top, moving clockwise. */
 function point(t: number) {
   const a = t * 2 * Math.PI - Math.PI / 2;
-  return { x: +(60 + 52 * Math.cos(a)).toFixed(3), y: +(60 + 52 * Math.sin(a)).toFixed(3) };
+  return { x: +(60 + 50 * Math.cos(a)).toFixed(3), y: +(60 + 50 * Math.sin(a)).toFixed(3) };
 }
 
 const statusFor = (s: number): [string, string] =>
@@ -36,20 +36,20 @@ export function ScoreRing({ score }: { score: number | null }) {
   const parts = Math.ceil(done * 100);
 
   return (
-    <div className="relative mx-auto aspect-square w-[min(300px,85vw)]">
+    <div className="ring-beat relative mx-auto aspect-square w-[min(344px,88vw)]">
       <div className="pulse-glow absolute inset-4 rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${colour}, transparent 70%)` }} />
       <svg viewBox="0 0 120 120" className="relative h-full w-full overflow-visible" role="img" aria-label={`Fitness score ${score ?? "not available"}`}>
-        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="9" />
-        {parts > 0 && <circle cx={start.x} cy={start.y} r="4.5" fill={colourAt(0)} />}
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="12" />
+        {parts > 0 && <circle cx={start.x} cy={start.y} r="6" fill={colourAt(0)} />}
         {Array.from({ length: parts }, (_, i) => {
           const from = point(i / 100), to = point(Math.min((i + 1.3) / 100, done));
-          return <path key={i} d={`M${from.x} ${from.y} A52 52 0 0 1 ${to.x} ${to.y}`} fill="none" stroke={colourAt(i / 100)} strokeWidth="9" />;
+          return <path key={i} d={`M${from.x} ${from.y} A50 50 0 0 1 ${to.x} ${to.y}`} fill="none" stroke={colourAt(i / 100)} strokeWidth="12" />;
         })}
-        {parts > 0 && <circle cx={tip.x} cy={tip.y} r="4.5" fill={colour} style={{ filter: `drop-shadow(0 0 5px ${colour}) drop-shadow(0 0 10px ${colour})` }} />}
+        {parts > 0 && <circle cx={tip.x} cy={tip.y} r="6" fill={colour} style={{ filter: `drop-shadow(0 0 5px ${colour}) drop-shadow(0 0 10px ${colour})` }} />}
       </svg>
+      <div className="shine absolute inset-0 rounded-full" aria-hidden />
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="heading text-[80px] font-extrabold leading-none tabular-nums">{score === null ? "–" : Math.round(value)}</span>
-        <span className="mt-1 text-xs uppercase tracking-[0.25em] text-zinc-400">Fitness score</span>
+        <span className="heading text-[96px] font-extrabold leading-none tabular-nums">{score === null ? "–" : Math.round(value)}</span>
         <span className="mt-2 h-6 font-bold" style={{ color: wordColour }}>{score === null ? "No data" : word}</span>
       </div>
     </div>

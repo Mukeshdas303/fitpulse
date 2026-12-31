@@ -29,6 +29,8 @@ async function fetchView(): Promise<View> {
     const res = await fetch(`/api/google/data?today=${today}`, { cache: "no-store" });
     const data = (await res.json()) as { connected: boolean; days?: DailyMetrics[]; errors?: string[]; weightKg?: number | null };
     if (!data.connected || !data.days) return sample(notes);
+    if (data.errors?.some((e) => e.includes("not linked to Google Health")))
+      return sample(["This Google account is not set up in Google Health yet. Install the Google Health app, sign in with the same account, finish setup, then connect again. Showing sample data."]);
     const empty = data.days.every((d) => d.steps === null && d.sleepHours === null);
     return { connected: true, weightKg: data.weightKg, days: data.days, synced, notes: [...(data.errors ?? []), ...(empty ? ["Connected, but Google Health returned no steps or sleep yet."] : [])] };
   } catch {
